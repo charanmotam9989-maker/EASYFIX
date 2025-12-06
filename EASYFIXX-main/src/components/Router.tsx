@@ -16,6 +16,8 @@ import BookingPage from '@/components/pages/BookingPage';
 import BookingsPage from '@/components/pages/BookingsPage';
 import ReviewsPage from '@/components/pages/ReviewsPage';
 import ProfilePage from '@/components/pages/ProfilePage';
+import ProviderDashboardPage from '@/components/pages/ProviderDashboardPage';
+import ProviderBookingsPage from '@/components/pages/ProviderBookingsPage';
 
 // Layout component that includes ScrollToTop
 function AppLayout() {
@@ -82,6 +84,22 @@ const router = createBrowserRouter([
         element: (
           <MemberProtectedRoute messageToSignIn="Sign in to view your profile">
             <ProfilePage />
+          </MemberProtectedRoute>
+        ),
+      },
+      {
+        path: "provider/dashboard",
+        element: (
+          <MemberProtectedRoute messageToSignIn="Sign in to view your provider dashboard">
+            <ProviderDashboardPage />
+          </MemberProtectedRoute>
+        ),
+      },
+      {
+        path: "provider/bookings",
+        element: (
+          <MemberProtectedRoute messageToSignIn="Sign in to manage your bookings">
+            <ProviderBookingsPage />
           </MemberProtectedRoute>
         ),
       },

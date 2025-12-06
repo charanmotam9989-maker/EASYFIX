@@ -78,6 +78,7 @@ export default function BookingPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    
     if (!selectedProvider) {
       toast({
         title: "Provider Required",
@@ -100,9 +101,10 @@ export default function BookingPage() {
 
     try {
       const selectedProviderData = providers.find(p => p._id === selectedProvider);
-      
+
       const newBooking = {
         _id: crypto.randomUUID(),
+        providerId: selectedProvider,
         serviceName: service?.serviceName,
         providerName: selectedProviderData?.providerName,
         providerPhoneNumber: selectedProviderData?.phoneNumber,
@@ -116,6 +118,24 @@ export default function BookingPage() {
       } as ServiceBookings;
 
       await BaseCrudService.create('servicebookings', newBooking);
+
+      // Create a provider notification so the provider sees the booking details
+      try {
+        const notification = {
+          _id: crypto.randomUUID(),
+          providerId: selectedProvider,
+          bookingId: newBooking._id,
+          customerName: newBooking.customerName,
+          customerEmail: newBooking.customerEmail,
+          problemDescription: bookingData.notes,
+          serviceAddress: newBooking.serviceAddress,
+          readStatus: 'unread'
+        };
+
+        await BaseCrudService.create('providernotifications', notification);
+      } catch (notifyErr) {
+        console.error('Failed to create provider notification:', notifyErr);
+      }
       
       toast({
         title: "Booking Confirmed!",
@@ -222,6 +242,7 @@ export default function BookingPage() {
                           className="border-buttonborder"
                         />
                       </div>
+                    
                     </div>
                   </div>
 

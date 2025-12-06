@@ -17,8 +17,8 @@ export interface CustomerReviews {
   rating?: number;
   /** @wixFieldType text */
   reviewerName?: string;
-  /** @wixFieldType datetime @format {$date: "ISO_STRING"} (e.g., {$date: "2024-03-10T00:00:00Z"}) */
-  submissionDate?: { $date: string };
+  /** @wixFieldType datetime */
+  submissionDate?: Date | string;
   /** @wixFieldType boolean */
   isVerified?: boolean;
 }
@@ -42,8 +42,10 @@ export interface ServiceBookings {
   customerName?: string;
   /** @wixFieldType text */
   customerEmail?: string;
-  /** @wixFieldType date @format YYYY-MM-DD */
-  bookingDate?: string;
+  /** @wixFieldType text */
+  customerPhoneNumber?: string;
+  /** @wixFieldType date */
+  bookingDate?: Date | string;
   /** @wixFieldType time */
   bookingTime?: any;
   /** @wixFieldType text */
@@ -79,6 +81,8 @@ export interface ServiceProviders {
   yearsOfExperience?: number;
   /** @wixFieldType boolean */
   isAvailable?: boolean;
+  /** @wixFieldType boolean */
+  isApproved?: boolean;
 }
 
 
@@ -102,4 +106,46 @@ export interface Services {
   startingPrice?: number;
   /** @wixFieldType image */
   serviceImage?: string;
+}
+
+
+/**
+ * Collection ID: providernotifications
+ * Interface for ProviderNotifications
+ */
+export interface ProviderNotifications {
+  _id: string;
+  _createdDate?: Date;
+  _updatedDate?: Date;
+  /** @wixFieldType text */
+  providerId?: string;
+  /** @wixFieldType text */
+  bookingId?: string;
+  /** @wixFieldType text */
+  customerName?: string;
+  /** @wixFieldType text */
+  customerEmail?: string;
+  /** @wixFieldType text */
+  customerPhone?: string;
+  /** @wixFieldType text */
+  problemDescription?: string;
+  /** @wixFieldType text */
+  serviceAddress?: string;
+  /** @wixFieldType text */
+  readStatus?: string;
+}
+
+
+/**
+ * Collection ID: memberproviderlinks
+ * Interface for member -> provider mapping
+ */
+export interface MemberProviderLinks {
+  _id: string;
+  _createdDate?: Date;
+  _updatedDate?: Date;
+  /** @wixFieldType text */
+  memberEmail?: string;
+  /** @wixFieldType text */
+  providerId?: string;
 }

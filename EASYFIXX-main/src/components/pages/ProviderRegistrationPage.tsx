@@ -2,16 +2,19 @@ import { useState, useEffect } from 'react';
 import { BaseCrudService } from '@/integrations';
 import { ServiceProviders, Services } from '@/entities';
 import { Button } from '@/components/ui/button';
+import { useNavigate } from 'react-router-dom';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
+import { useMember } from '@/integrations';
 import { UserPlus, Shield, Star, DollarSign } from 'lucide-react';
 
 export default function ProviderRegistrationPage() {
   const { toast } = useToast();
+  const { member, isAuthenticated, actions } = useMember();
   const [formData, setFormData] = useState({
     providerName: '',
     email: '',
@@ -25,6 +28,7 @@ export default function ProviderRegistrationPage() {
   });
   const [services, setServices] = useState<Services[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const navigate = useNavigate();
 
   useEffect(() => {
     loadServices();
@@ -85,16 +89,58 @@ export default function ProviderRegistrationPage() {
         yearsOfExperience: parseInt(formData.yearsOfExperience) || 0,
         profilePicture: formData.profilePicture || undefined,
         servicesOffered: formData.servicesOffered.join(','),
-        isAvailable: true
+        isAvailable: true,
+        isApproved: true
       } as ServiceProviders;
 
       await BaseCrudService.create('serviceproviders', newProvider);
-      
-      toast({
-        title: "Registration Successful!",
-        description: "Your application has been submitted. We'll review it and contact you within 2-3 business days.",
-      });
-      
+
+      // Try server-side linking if user is authenticated. Otherwise persist
+      // provider id locally and start login flow; after login the dashboard
+      // will call the server to finalize the linking.
+      if (isAuthenticated) {
+        // Create a member->provider mapping client-side so the provider gets
+        // immediate access to provider pages without waiting for server-side
+        // linking. If this fails, fall back to the server-side endpoint.
+        try {
+          const mapping = {
+            _id: crypto.randomUUID(),
+            memberEmail: (member as any)?.loginEmail,
+            providerId: newProvider._id,
+          } as any;
+
+          await BaseCrudService.create('memberproviderlinks', mapping);
+        } catch (clientErr) {
+          console.warn('Client-side linking failed, trying server-side link-provider:', clientErr);
+          try {
+            await fetch('/api/link-provider', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ providerId: newProvider._id }),
+            });
+          } catch (err) {
+            console.error('Failed to link provider server-side:', err);
+            try { localStorage.setItem('registeredProviderId', newProvider._id); } catch {}
+          }
+        }
+
+        toast({ title: 'Registration Successful!', description: "You're registered and can access the provider dashboard." });
+        navigate('/provider/dashboard');
+        // Notify provider via email about approval if possible
+        try {
+          await fetch('/api/provider/approve', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ providerId: newProvider._id }),
+          });
+        } catch (err) {
+          console.warn('Failed to call approval email endpoint', err);
+        }
+      } else {
+        try { localStorage.setItem('registeredProviderId', newProvider._id); } catch (err) { console.error(err); }
+        toast({ title: 'Registration Saved', description: 'Please sign in to complete your provider setup.' });
+        actions.login();
+      }
       // Reset form
       setFormData({
         providerName: '',

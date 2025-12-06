@@ -1,0 +1,29 @@
+[
+  {
+    "_id": "svc-001",
+    "serviceName": "Home Plumbing Repair",
+    "serviceType": "Plumbing",
+    "summary": "Fast and reliable plumbing repairs for kitchens and bathrooms.",
+    "description": "We fix leaks, unclog drains, and repair pipes with experienced plumbers.",
+    "startingPrice": 799,
+    "serviceImage": "https://static.wixstatic.com/media/placeholder_plumbing.jpg"
+  },
+  {
+    "_id": "svc-002",
+    "serviceName": "Electrical Installation",
+    "serviceType": "Electrical",
+    "summary": "Safe electrical installations, rewiring and fixture mounting.",
+    "description": "Certified electricians for home lighting, outlets and panel upgrades.",
+    "startingPrice": 1299,
+    "serviceImage": "https://static.wixstatic.com/media/placeholder_electrical.jpg"
+  },
+  {
+    "_id": "svc-003",
+    "serviceName": "AC Maintenance",
+    "serviceType": "HVAC",
+    "summary": "Comprehensive AC servicing to keep your unit running efficiently.",
+    "description": "Filter replacement, coolant checks, and performance tuning.",
+    "startingPrice": 999,
+    "serviceImage": "https://static.wixstatic.com/media/placeholder_ac.jpg"
+  }
+]
